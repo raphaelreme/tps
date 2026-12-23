@@ -1,11 +1,11 @@
 [build-system]
-requires = ["uv_build>=0.9.7,<0.10.0"]
+requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
 
 [project]
 name = "thin-plate-spline"
-version = "1.2.2"
-description = "Thin Plate Spline and Polyharmonic Spline implementation with numpy/scipy"
+version = "1.2.3"
+description = "Thin Plate Spline and Polyharmonic Spline implementation with NumPy/SciPy"
 readme = "README.md"
 authors = [
     { name = "Raphael Reme", email = "raphaelreme-dev@protonmail.com" }
@@ -21,14 +21,14 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "numpy",
     "scipy",
@@ -83,6 +83,7 @@ lint.ignore = [
     "EM", "TRY003",  # Let's rely on standard exceptions
     "FBT",  # Ignore boolean trap
     "FIX", "TD",  # Ignore TODO, FIXME, XXX
+    "CPY001",  # Copyright
 ]
 
 
