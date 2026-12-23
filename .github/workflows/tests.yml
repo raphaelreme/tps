@@ -10,14 +10,15 @@ on:
   workflow_call: # Triggerable from other workflows
   workflow_dispatch: # Triggerable manually
   schedule:
-    - cron:  '45 14 10 * *'  # Every 10th of each month at 14:45
+    - cron:  '45 10 * * 2'  # Run weekly tests with latest dependencies on Tuesday at 10:45
 
 jobs:
   main:
+    if: github.event_name != 'schedule'
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]  # macos-latest (https://github.com/actions/runner-images/issues/15291)
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
 
     steps:
@@ -25,10 +26,11 @@ jobs:
         run: |
           git config --global core.autocrlf false
           git config --global core.eol lf
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install uv and set the Python version
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
+          version: latest-known
           python-version: ${{ matrix.python-version }}
       - name: Install the project
         run: uv sync --locked --all-extras --dev
@@ -37,14 +39,34 @@ jobs:
       - name: Type checking (mypy)
         run: uv run mypy .
       - name: prek
-        uses: j178/prek-action@v1
+        uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with:
-          extra_args: --all-files --skip ruff-check --skip ruff-format
+          prek-version: 'latest-known'
+          extra-args: --all-files --skip ruff-check --skip ruff-format
       - name: Format checking (ruff)
         run: uv run ruff format --check
       - name: pytest
         run: uv run pytest --cov --cov-branch --cov-report=xml
       - name: Upload results to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  latest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set git to use LF
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+      - uses: actions/checkout@v7
+      - name: Install uv and set the Python version
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          python-version: "3.15"
+      - name: Install the project (latest dependencies)
+        run: uv sync --upgrade --all-extras --dev
+      - name: pytest
+        run: uv run pytest tests
